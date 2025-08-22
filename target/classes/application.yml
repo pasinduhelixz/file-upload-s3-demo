@@ -1,0 +1,14 @@
+server:
+  port: 8080
+
+app:
+  s3:
+    bucket: your-bucket-name-here
+    region: ap-south-1
+    publicBaseUrl: https://your-bucket-name-here.s3.${app.s3.region}.amazonaws.com
+
+spring:
+  servlet:
+    multipart:
+      max-file-size: 512MB
+      max-request-size: 512MB

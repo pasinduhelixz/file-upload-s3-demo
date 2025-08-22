@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>S3 Upload Demo</title>
+    <style> body{font-family: system-ui, sans-serif; margin:2rem;} label{display:block;margin:.5rem 0} .row{margin:1rem 0} pre{background:#111;color:#0f0;padding:1rem;overflow:auto} </style>
+</head>
+<body>
+<h1>Spring Boot → S3</h1>
+<section class="row">
+    <h2>1) Direct upload</h2>
+    <form id="directForm">
+        <label>File: <input type="file" id="file" required /></label>
+        <label>Key prefix (folder): <input type="text" id="prefix" placeholder="uploads/" /></label>
+        <label><input type="checkbox" id="large" /> Use TransferManager (large)</label>
+        <button type="submit">Upload</button>
+    </form>
+    <pre id="directOut"></pre>
+</section>
+
+<section class="row">
+    <h2>2) Pre‑signed PUT</h2>
+    <form id="presignForm">
+        <label>Desired key: <input type="text" id="psKey" placeholder="uploads/my-file.bin" required /></label>
+        <label>Minutes valid: <input type="number" id="psMinutes" value="10" min="1" max="60" /></label>
+        <label>File: <input type="file" id="psFile" required /></label>
+        <button type="submit">Generate & Upload</button>
+    </form>
+    <pre id="psOut"></pre>
+</section>
+
+<script>
+    const api = (p) => fetch(p);
+
+    document.getElementById('directForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const fd = new FormData();
+      fd.append('file', document.getElementById('file').files[0]);
+      const prefix = document.getElementById('prefix').value;
+      const large = document.getElementById('large').checked;
+      if (prefix) fd.append('prefix', prefix);
+      if (large) fd.append('large', 'true');
+      const res = await fetch('/api/files', { method: 'POST', body: fd });
+      const json = await res.json();
+      document.getElementById('directOut').textContent = JSON.stringify(json, null, 2);
+    });
+
+    document.getElementById('presignForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const key = document.getElementById('psKey').value;
+      const file = document.getElementById('psFile').files[0];
+      const minutes = document.getElementById('psMinutes').value;
+      const ps = await fetch(`/api/files/presign?key=${encodeURIComponent(key)}&contentType=${encodeURIComponent(file.type)}&minutes=${minutes}`, { method: 'POST' });
+      const info = await ps.json();
+
+      const putRes = await fetch(info.url, {
+        method: info.method,
+        headers: { 'Content-Type': file.type, ...info.headers },
+        body: file
+      });
+      document.getElementById('psOut').textContent = `PUT ${putRes.status}\n` + JSON.stringify(info, null, 2);
+    });
+</script>
+</body>
+</html>

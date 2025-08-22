@@ -1,0 +1,7 @@
+com\example\s3demo\web\S3Controller.class
+com\example\s3demo\config\WebConfig$1.class
+com\example\s3demo\config\props\S3Props.class
+com\example\s3demo\S3DemoApplication.class
+com\example\s3demo\config\AwsS3Config.class
+com\example\s3demo\service\S3StorageService.class
+com\example\s3demo\config\WebConfig.class
